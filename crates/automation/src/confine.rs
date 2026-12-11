@@ -102,6 +102,7 @@ const READS: &[(&str, &[&str])] = &[
     ("anim.applyPreset", &["path"]),
     ("anim.applyRecentPreset", &["path"]),
     ("keys.rpfCameraImport", &["path"]),
+    ("keys.midiImport", &["path"]),
     ("essential.importTemplate", &["path"]),
     ("view.importGuides", &["path"]),
     ("shortcuts.import", &["path"]),

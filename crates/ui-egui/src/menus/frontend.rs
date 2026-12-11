@@ -686,6 +686,7 @@ pub(super) fn file_dialog(app: &mut EffectcraftApp, id: &str, params: &Value) ->
             ("path", Ask::Save(project_as(if xml { " copy" } else { "" }, "ecprojx")))
         }
         "keys.rpfCameraImport" => ("path", Ask::Open(&["json", "csv", "txt"])),
+        "keys.midiImport" => ("path", Ask::Open(&["mid", "midi"])),
         "essential.exportTemplate" => ("path", Ask::Save("Template.ectemplate".into())),
         "essential.importTemplate" => ("path", Ask::Open(&["ectemplate"])),
         "file.setProxy" => ("path", Ask::OpenFootage(&["png", "jpg", "jpeg", "gif", "webp", "tif", "tiff", "bmp", "tga", "exr"])),

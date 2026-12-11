@@ -44,6 +44,7 @@ mod lottie;
 pub mod markers;
 mod mask;
 pub mod mask_interp;
+mod midi;
 pub(crate) mod model3d;
 mod nav_more;
 pub mod paint;
@@ -89,6 +90,8 @@ pub(crate) use file::open as open_for_tests;
 pub(crate) use keys_more::amplitudes as amplitudes_for_tests;
 #[cfg(test)]
 pub(crate) use mask::split_segment as split_segment_for_tests;
+#[cfg(test)]
+pub(crate) use midi::{note_name as note_name_for_tests, parse_midi as parse_midi_for_tests};
 
 use std::sync::OnceLock;
 
@@ -243,6 +246,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(settings::specs());
         v.extend(app_more::specs());
         v.extend(keys_more::specs());
+        v.extend(midi::specs());
         v.extend(essential::specs());
         v.extend(expr_tools::specs());
         v.extend(proxy::specs());

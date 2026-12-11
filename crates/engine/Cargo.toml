@@ -35,6 +35,7 @@ effectcraft-pdf = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.10"
+midly = { version = "0.5.3", default-features = false, features = ["alloc", "std"] }
 thiserror = { workspace = true }
 log = { workspace = true }
 chrono = { workspace = true }

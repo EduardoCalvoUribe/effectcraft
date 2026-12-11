@@ -45,6 +45,7 @@ mod markers;
 mod mask_reveal;
 mod mask_warp;
 mod menu_cmds;
+mod midi;
 mod model3d;
 mod models;
 mod motion_blur_depth;

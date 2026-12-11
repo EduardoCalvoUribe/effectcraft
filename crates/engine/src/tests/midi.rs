@@ -125,8 +125,8 @@ fn import_makes_sliders_that_follow_timing_velocity_and_pitch() {
     assert_eq!(at(&pitch, 1.25), 72.0);
 
     // Each distinct drum pitch has its own lane, so one drum can drive one effect.
-    let kick = slider(&s, layer, "Drums C2 (36)");
-    let snare = slider(&s, layer, "Drums D2 (38)");
+    let kick = slider(&s, layer, "Drums C3 (36)");
+    let snare = slider(&s, layer, "Drums D3 (38)");
     assert!(at(&kick, 0.05) > 0.0 && at(&kick, 0.55) == 0.0, "kick: {kick:?}");
     assert!(at(&snare, 0.55) > 0.0 && at(&snare, 0.05) == 0.0, "snare: {snare:?}");
 

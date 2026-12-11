@@ -64,16 +64,19 @@ impl Clock {
     fn metrical(ticks_per_beat: f64, mut tempos: Vec<(u64, u32)>) -> Clock {
         tempos.sort_by_key(|t| t.0);
         let spt = |us_per_beat: u32| us_per_beat.max(1) as f64 / 1e6 / ticks_per_beat;
-        let mut segs = vec![(0u64, 0.0f64, spt(500_000))];
+        // The segment being built; it is kept once a later tempo change ends it.
+        let mut seg = (0u64, 0.0f64, spt(500_000));
+        let mut segs = vec![];
         for (tick, us) in tempos {
-            let &(t0, s0, r0) = segs.last().expect("seeded");
-            let secs = s0 + (tick - t0) as f64 * r0;
-            if tick == t0 {
-                segs.last_mut().expect("seeded").2 = spt(us);
+            let (t0, s0, r0) = seg;
+            if tick > t0 {
+                segs.push(seg);
+                seg = (tick, s0 + (tick - t0) as f64 * r0, spt(us));
             } else {
-                segs.push((tick, secs, spt(us)));
+                seg.2 = spt(us);
             }
         }
+        segs.push(seg);
         Clock { segs }
     }
 

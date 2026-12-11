@@ -346,7 +346,7 @@ fn midi_import(s: &mut Session, p: &Value) -> Result<Value> {
 pub fn specs() -> Vec<CommandSpec> {
     vec![crate::cmd!(
         "keys.midiImport",
-        "Import MIDI",
+        "Import MIDI...",
         ["Animation", "Keyframe Assistant"],
         None,
         "{path: .mid file, comp?, perPitch? = true, markers? = true, decay? seconds = 0.25, octaveShift? = 1}",

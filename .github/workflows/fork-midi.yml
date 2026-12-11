@@ -1,0 +1,55 @@
+name: Fork build (MIDI)
+
+# Personal fork only: checks, tests and builds on GitHub instead of a local machine.
+# Leave this file out of any pull request to the original project.
+on:
+  push:
+    branches: [feature/midi-import]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-midi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers libgl1-mesa-dev libasound2-dev
+      - name: Rust
+        run: |
+          rustup toolchain install 1.95 --profile minimal -c clippy -c rustfmt
+          rustup default 1.95
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --locked -p effectcraft-engine --all-targets -- -D warnings
+      - name: MIDI tests
+        run: cargo test --locked -p effectcraft-engine midi
+      - name: Engine and automation tests
+        run: cargo test --locked -p effectcraft-engine -p effectcraft-automation
+
+  windows-app:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: |
+          rustup toolchain install 1.95 --profile minimal
+          rustup default 1.95
+      - name: Build
+        run: cargo build --locked --release -p effectcraft
+      - uses: actions/upload-artifact@v4
+        with:
+          name: effectcraft-midi-windows
+          path: target/release/effectcraft.exe
+          if-no-files-found: error

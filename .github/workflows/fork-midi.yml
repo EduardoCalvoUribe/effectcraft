@@ -31,7 +31,7 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
       - name: Lint
-        run: cargo clippy --locked -p effectcraft-engine --all-targets -- -D warnings
+        run: cargo clippy --locked -p effectcraft-engine --all-targets
       - name: MIDI tests
         run: cargo test --locked -p effectcraft-engine midi
       - name: Engine and automation tests

@@ -17,7 +17,7 @@ use effectcraft_keyframe::{Keyframe, Value as KV};
 use effectcraft_project::build::Ids;
 use effectcraft_project::{LayerId, Marker};
 use effectcraft_time::Tick;
-use midly::{MetaMessage, MidiMessage, Smf, Timing, TrackEventKind};
+use midly::{MetaMessage, MidiMessage, Smf, Timing, TrackEvent, TrackEventKind};
 use serde_json::{Value, json};
 
 use super::app_more::grouped;
@@ -88,24 +88,29 @@ impl Clock {
     }
 }
 
+/// The absolute tick of each event of a track.
+fn ticks(track: &[TrackEvent]) -> Vec<u64> {
+    let mut t = 0u64;
+    track
+        .iter()
+        .map(|e| {
+            t += e.delta.as_int() as u64;
+            t
+        })
+        .collect()
+}
+
 /// The tracks of a Standard MIDI File that have notes, with note times in seconds.
 pub fn parse_midi(bytes: &[u8]) -> std::result::Result<Vec<MidiTrack>, String> {
     if bytes.len() > MAX_BYTES {
         return Err(format!("the MIDI file is {} MiB; the limit is {} MiB", bytes.len() >> 20, MAX_BYTES >> 20));
     }
     let smf = Smf::parse(bytes).map_err(|e| format!("not a Standard MIDI File: {e}"))?;
-    let abs = |track: &Vec<midly::TrackEvent>| {
-        let mut t = 0u64;
-        track.iter().map(move |e| {
-            t += e.delta.as_int() as u64;
-            t
-        })
-    };
     let clock = match smf.header.timing {
         Timing::Metrical(tpb) => {
             let mut tempos = vec![];
             for track in &smf.tracks {
-                for (tick, e) in abs(track).zip(track) {
+                for (tick, e) in ticks(track).into_iter().zip(track) {
                     if let TrackEventKind::Meta(MetaMessage::Tempo(us)) = e.kind {
                         tempos.push((tick, us.as_int()));
                     }
@@ -126,7 +131,7 @@ pub fn parse_midi(bytes: &[u8]) -> std::result::Result<Vec<MidiTrack>, String> {
         let close = |notes: &mut Vec<Note>, key: u8, (from, vel): (u64, u8), to: u64| {
             notes.push(Note { start: clock.seconds(from), end: clock.seconds(to).max(clock.seconds(from) + MIN_NOTE), key, velocity: vel });
         };
-        for (tick, e) in abs(track).zip(track) {
+        for (tick, e) in ticks(track).into_iter().zip(track) {
             last = tick;
             match e.kind {
                 TrackEventKind::Meta(MetaMessage::TrackName(b)) if name.is_none() => name = Some(text(b)),

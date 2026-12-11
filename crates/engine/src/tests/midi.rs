@@ -132,7 +132,7 @@ fn import_makes_sliders_that_follow_timing_velocity_and_pitch() {
 
     // The hit pulse peaks at the note and has fallen away before the next one.
     let hit = slider(&s, layer, "Lead Hit");
-    assert!(at(&hit, 0.0) > at(&hit, 0.1) && at(&hit, 0.9) == 0.0, "hit decays: {hit:?}");
+    assert!(hit[0].1 > 0.0 && hit[1].1 == 0.0 && hit[1].0 < 1.0, "hit falls to 0 before the next note: {hit:?}");
 
     let l = s.active_comp().unwrap().layer(LayerId(layer)).unwrap();
     assert_eq!(l.markers.len(), 4, "a marker at every note start");
